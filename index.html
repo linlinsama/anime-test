@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>你是哪个动漫角色</title>
+<meta name="claude:search" content="一个动漫角色性格测试网页：回答32道题，从16个动漫角色中得出最像你的那一个。结果页有四个维度的性格比例条、角色解析、优点和盲点、命运羁绊角色，并保存历史测试记录。深色海报风格，类似小红书上售卖的人格测试、MBTI式角色测试。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&family=Noto+Sans+SC:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17121f;--ink:#f6f0e8;--mute:#b9aec4;--card:#241c31;--line:#3a2f4a;--acc:#ff5c7a;--sun:#ffd166;--sea:#5fd3c6}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans SC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+h1,h2,.big{font-family:"ZCOOL KuaiLe","Noto Sans SC",sans-serif;font-weight:400;line-height:1.1;margin:0}
+h1{font-size:clamp(36px,9vw,56px)}
+h2{font-size:clamp(26px,6vw,34px);margin:28px 0 12px}
+p{margin:.5em 0}
+.mute{color:var(--mute)}
+.small{font-size:13px;color:var(--mute)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:10px 18px}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--acc);color:#1a0d14;font-weight:900;font-size:18px;padding:14px 28px}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.hero{background:var(--acc);color:#1a0d14;margin:-20px -16px 0;padding:32px 16px 28px;border-radius:0 0 28px 28px}
+.hero p{color:#3a1620;font-weight:700}
+.hero .go{background:#1a0d14;color:var(--ink);margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:22px 0 4px}
+.grid div{background:#1a0d14;color:var(--ink);border-radius:12px;padding:10px 4px;text-align:center;font-size:13px;line-height:1.3}
+.grid b{display:block;font-size:15px}
+.grid i{font-style:normal;color:var(--sun);font-size:11px}
+section[hidden]{display:none}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--sea);transition:width .3s}
+.q{font-size:clamp(20px,5vw,26px);font-weight:700;margin:28px 0 22px;min-height:3.2em}
+.opts{display:grid;gap:10px}
+.opts button{background:var(--card);border:2px solid var(--line);text-align:start;font-size:17px;padding:14px 18px}
+.opts button.on{border-color:var(--acc);background:#3a1f33}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px;flex-wrap:wrap}
+.res{background:var(--card);border-radius:24px;padding:24px 20px;margin-top:8px;border-top:8px solid var(--acc)}
+.res .big{font-size:clamp(44px,12vw,72px);color:var(--sun)}
+.tag{display:inline-block;background:var(--acc);color:#1a0d14;border-radius:99px;padding:2px 12px;font-weight:700;font-size:14px;margin:6px 6px 0 0}
+.dim{margin:14px 0}
+.dim .lab{display:flex;justify-content:space-between;font-size:14px;margin-bottom:5px}
+.dim .lab b{color:var(--sun)}
+.dim .bar{height:14px}
+.dim .bar span{background:var(--acc)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:16px}
+.box{background:var(--bg);border-radius:16px;padding:14px 16px}
+.box h3{margin:0 0 6px;font-size:15px;color:var(--sea)}
+.hist{display:grid;gap:8px}
+.hist button{display:flex;justify-content:space-between;gap:10px;background:var(--card);text-align:start;width:100%}
+.hist span:last-child{color:var(--mute);font-size:13px;white-space:nowrap}
+.dlg{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px}
+.dlg div{background:var(--card);border-radius:18px;padding:20px;max-width:340px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section id="home">
+  <div class="hero">
+    <h1>你是哪个动漫角色？</h1>
+    <p>32 道题 · 16 种角色结果 · 四维性格解析</p>
+    <div class="grid" id="cast"></div>
+    <button class="go" id="start">开始测试</button>
+  </div>
+  <h2>测试历史</h2>
+  <div class="hist" id="hist"></div>
+  <div class="row"><button class="ghost" id="clear" hidden>清空历史</button></div>
+  <p class="small">娱乐向测试，角色解析为原创文字。记录只保存在你自己的浏览器里。</p>
+</section>
+
+<section id="quiz" hidden>
+  <div class="lab small" id="prog">1 / 32</div>
+  <div class="bar"><span id="pbar" style="width:0"></span></div>
+  <div class="q" id="qtext"></div>
+  <div class="opts" id="opts"></div>
+  <div class="nav">
+    <button class="ghost" id="prev">上一题</button>
+    <button class="ghost" id="quit">回到首页</button>
+  </div>
+</section>
+
+<section id="result" hidden>
+  <div class="res" id="resbox"></div>
+  <div class="row">
+    <button class="go" id="again">重新测试</button>
+    <button class="ghost" id="copy">复制结果文字</button>
+    <button class="ghost" id="home2">回到首页</button>
+  </div>
+  <p class="small" id="copied"></p>
+</section>
+</main>
+
+<script>
+{
+const DIMS=[
+ {a:'外放',b:'内敛'},
+ {a:'理性',b:'感性'},
+ {a:'守序',b:'不羁'},
+ {a:'守护',b:'锋芒'}
+];
+// d: dimension index, s: +1 means agreeing leans to the first pole
+const QS=[
+ ['聚会上我通常是主动搭话的那个人。',0,1],
+ ['做决定时，我先看利弊，再看感受。',1,1],
+ ['我习惯提前做好计划，按步骤来。',2,1],
+ ['我相信大多数人本质上是善良的。',3,1],
+ ['一个人待一整天，我会觉得很充实。',0,-1],
+ ['朋友哭诉时，我第一反应是陪着难过，而不是给解决办法。',1,-1],
+ ['规则不合理的话，我会直接无视它。',2,-1],
+ ['为了达成目的，我可以接受一些不光彩的手段。',3,-1],
+ ['遇到喜欢的东西，我会忍不住到处安利。',0,1],
+ ['我很少因为一时冲动做出事后会后悔的事。',1,1],
+ ['答应别人的事，再难我也会做到。',2,1],
+ ['看到别人被欺负，我会忍不住出手。',3,1],
+ ['被很多人注视时，我会想赶紧躲开。',0,-1],
+ ['别人一句无心的话，我能记很久。',1,-1],
+ ['我讨厌被安排，更喜欢想到什么做什么。',2,-1],
+ ['我身上有一些不太想让人看到的阴暗面。',3,-1],
+ ['我的情绪基本都写在脸上。',0,1],
+ ['我觉得"有用"比"好听"更重要。',1,1],
+ ['身处一个团队，我会尽力守好自己的位置。',2,1],
+ ['我希望身边的人都能过得开心。',3,1],
+ ['比起说出口，我更习惯把想法放在心里。',0,-1],
+ ['为了重要的人，我可以完全不讲道理。',1,-1],
+ ['我经常走一条和大家都不一样的路。',2,-1],
+ ['我对世界抱有怀疑，不轻易相信谁。',3,-1],
+ ['新环境里，我很快就能和大家混熟。',0,1],
+ ['吵架时我会尽量讲逻辑，而不是翻旧账。',1,1],
+ ['我对自己的要求很严格，很少放纵。',2,1],
+ ['就算吃亏，我也不想伤害别人。',3,1],
+ ['能发文字解决的事，我绝不打电话。',0,-1],
+ ['看动漫时我经常被感动到哭。',1,-1],
+ ['比起稳定，我更想要自由。',2,-1],
+ ['有些仇，我会一直记着。',3,-1]
+];
+const OPTS=[['非常同意',2],['有点同意',1],['说不清',0],['有点不同意',-1],['非常不同意',-2]];
+// code: 1 = first pole, 0 = second pole, order matches DIMS
+const C={
+'1111':{n:'降谷零',w:'名侦探柯南',t:'三重身份的正义',d:'你在人群里游刃有余，却永远清楚自己站在哪一边。你能同时扮演好几个角色，冷静地算好每一步，但所有的算计最后都指向守护。你最大的魅力，是"什么都能做好"背后那份不说出口的执着。',g:'能力全面，执行力极强，关键时刻靠得住',x:'习惯一个人扛下所有，很少向别人示弱',p:'1110'},
+'1110':{n:'夜神月',w:'死亡笔记',t:'新世界的神',d:'你聪明、有魅力，也有极强的掌控欲。你心里有一套自己的秩序，并愿意为了它付出任何代价。别人看到的是完美的优等生，只有你知道那份野心有多大。',g:'目标清晰，计划周密，气场很强',x:'容易把"我是对的"看得太重，听不进反对的声音',p:'1111'},
+'1101':{n:'五条悟',w:'咒术回战',t:'最强就是任性',d:'你自信、松弛，看起来什么都不在乎，规则在你眼里只是参考。可一旦涉及你在意的人，你会毫不犹豫站到最前面。你的随性里藏着一份很重的责任感。',g:'天赋高，抗压强，能让身边的人安心',x:'说话太直，偶尔让人觉得你不够认真',p:'0100'},
+'1100':{n:'太宰治',w:'文豪野犬',t:'笑着的深渊',d:'你擅长用玩笑和轻浮把自己藏起来，看人看事却一针见血。你很少被规则束缚，脑子转得比谁都快。外人觉得你难以捉摸，其实你只是不习惯让人看见真正的自己。',g:'洞察力惊人，幽默，善于化解局面',x:'把真心藏得太深，连自己都快找不到',p:'1010'},
+'1011':{n:'灶门炭治郎',w:'鬼灭之刃',t:'温柔的长男',d:'你温暖、真诚、能吃苦，对认定的事一步一个脚印地坚持。你很容易共情别人的痛苦，连对手也会被你理解。你的温柔不是软弱，而是一种很硬的力量。',g:'坚韧，善良，让人一靠近就觉得踏实',x:'总把别人放在自己前面，容易透支',p:'0110'},
+'1010':{n:'中原中也',w:'文豪野犬',t:'重力之下的忠诚',d:'你热烈、直接、脾气来得快去得也快。你对认定的组织和人有近乎固执的忠诚，答应的事一定扛到底。你看起来张扬，其实骨子里很重情义。',g:'讲义气，行动力强，有担当',x:'容易冲动，被激怒时会说出气话',p:'1100'},
+'1001':{n:'蒙奇·D·路飞',w:'海贼王',t:'想做的事就去做',d:'你单纯、热烈、跟着本心走，从不被条条框框困住。你对朋友毫无保留，也有一种让人愿意追随的感染力。你不需要想太多，你的直觉往往就是对的。',g:'乐观，勇敢，身边总是热热闹闹',x:'想到哪做到哪，细节常常要别人帮你兜底',p:'0101'},
+'1000':{n:'艾伦·耶格尔',w:'进击的巨人',t:'向着自由前进',d:'你内心有一团很难熄灭的火，对束缚有本能的反抗。你认定的目标会一路走到底，哪怕需要独自背负一切。你的情绪浓烈而真实，也因此常常被误解。',g:'意志坚定，敢于打破现状',x:'太执着于自己的路，容易把身边的人推远',p:'0111'},
+'0111':{n:'利威尔',w:'进击的巨人',t:'人类最强的克制',d:'你话不多，做事干净利落，对自己和别人都有高标准。你很少把关心挂在嘴上，但总会用行动替别人扫清障碍。冷淡是你的外壳，靠谱才是你的本质。',g:'冷静，专业，关键时刻最值得信赖',x:'表达太少，别人很难读懂你的好意',p:'1000'},
+'0110':{n:'宇智波鼬',w:'火影忍者',t:'背负一切的沉默',d:'你习惯一个人思考、一个人决定，也一个人承担后果。你看得很远，愿意为了更大的目标承受误解。你的温柔从不声张，常常要过很久才被人读懂。',g:'深谋远虑，自律，能扛住压力',x:'太习惯独自承担，不给别人帮你的机会',p:'1011'},
+'0101':{n:'奈良鹿丸',w:'火影忍者',t:'麻烦，但靠得住',d:'你嘴上嫌麻烦，脑子却比谁都清楚。你讨厌被逼着做事，更喜欢用最省力的办法解决问题。一旦朋友需要你，你会比任何人都认真。',g:'聪明，冷静，擅长在混乱中找出路',x:'动力常常要靠外界推一把',p:'1001'},
+'0100':{n:'夏油杰',w:'咒术回战',t:'理想的另一面',d:'你温和有礼，内心却有一套非常坚定的信念。你会认真思考规则本身是否正确，一旦想通，就不惜和过去的一切决裂。你的平静之下，是很少人能看懂的执念。',g:'有思想，有主见，待人周到',x:'想得太深太远，容易钻进牛角尖',p:'1101'},
+'0011':{n:'雷姆',w:'Re:从零开始的异世界生活',t:'把心意全部交出去',d:'你安静、细心、默默把一切打理妥当。你对在意的人有很深的感情，愿意为对方付出很多。你常常不太相信自己，但在别人眼里，你就是最好的那个。',g:'体贴，可靠，情感真挚',x:'太在意别人的评价，容易委屈自己',p:'0010'},
+'0010':{n:'金木研',w:'东京喷种',t:'在痛苦里长大',d:'你敏感、温柔，习惯把痛苦咽下去。你会为了保护身边的人逼自己变强，哪怕要改变原来的自己。你的内心比外表看起来坚韧得多。',g:'共情力强，有韧性，越挫越强',x:'把伤口藏起来，不愿意让人担心',p:'0011'},
+'0001':{n:'坂田银时',w:'银魂',t:'废柴外表，武士之魂',d:'你看起来懒散随便，吐槽不断，对规矩毫无兴趣。可你心里有一条自己的底线，谁动了你在意的人，你会第一个站出来。你的温柔从来不靠说，而是靠做。',g:'重情义，幽默，关键时刻超可靠',x:'平时太随便，让人担心你的生活',p:'0000'},
+'0000':{n:'高杉晋助',w:'银魂',t:'与世界为敌的执念',d:'你孤傲、深沉，对过去的事情记得很深。你不愿服从任何你不认同的秩序，宁愿一个人走一条孤独的路。你的锋芒背后，是很少示人的深情。',g:'意志强，有魅力，敢爱敢恨',x:'容易被过去困住，很难放下',p:'0001'}
+};
+const KEY='anime_test_history_v1';
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let state={screen:'home',i:0,ans:[],view:null};
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function save(h){try{localStorage.setItem(KEY,JSON.stringify(h))}catch(e){}}
+
+function show(s){state.screen=s;for(const id of['home','quiz','result'])$(id).hidden=id!==s;scrollTo(0,0)}
+
+function renderCast(){
+  $('cast').innerHTML=Object.values(C).map(c=>`<div><b>${esc(c.n)}</b><i>${esc(c.w)}</i></div>`).join('');
+}
+function renderHist(){
+  const h=load();
+  $('clear').hidden=!h.length;
+  $('hist').innerHTML=h.length?h.map((r,k)=>{
+    const c=C[r.code];const d=new Date(r.t);
+    const ds=`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    return `<button data-k="${k}"><span>${esc(c?c.n:'?')}</span><span>${ds}</span></button>`;
+  }).join(''):'<p class="mute">还没有测试记录，做一次就会出现在这里。</p>';
+}
+function renderQ(){
+  const i=state.i;
+  $('prog').textContent=`${i+1} / ${QS.length}`;
+  $('pbar').style.width=(i/QS.length*100)+'%';
+  $('qtext').textContent=QS[i][0];
+  $('opts').innerHTML=OPTS.map((o,k)=>`<button data-v="${o[1]}" class="${state.ans[i]===o[1]?'on':''}">${o[0]}</button>`).join('');
+  $('prev').disabled=i===0;
+  $('prev').style.opacity=i===0?.4:1;
+}
+function score(ans){
+  const s=[0,0,0,0];
+  QS.forEach((q,i)=>{s[q[1]]+=(ans[i]||0)*q[2]});
+  return s; // each in -16..16
+}
+function codeOf(s){return s.map(v=>v>=0?'1':'0').join('')}
+function renderResult(rec){
+  const c=C[rec.code],p=C[c.p];
+  const s=rec.s;
+  const dims=DIMS.map((d,k)=>{
+    const pa=Math.round((s[k]+16)/32*100);
+    const lead=pa>=50?d.a:d.b,val=pa>=50?pa:100-pa;
+    return `<div class="dim"><div class="lab"><span>${d.a} ${pa}%</span><b>${lead} ${val}%</b><span>${100-pa}% ${d.b}</span></div><div class="bar"><span style="width:${pa}%"></span></div></div>`;
+  }).join('');
+  const match=Math.round(s.reduce((a,v)=>a+Math.abs(v),0)/64*40+60);
+  const tags=rec.code.split('').map((b,k)=>`<span class="tag">${b==='1'?DIMS[k].a:DIMS[k].b}</span>`).join('');
+  $('resbox').innerHTML=`
+    <p class="mute">你的角色是</p>
+    <div class="big">${esc(c.n)}</div>
+    <p class="mute">《${esc(c.w)}》 · 契合度 ${match}%</p>
+    <h2 style="margin-top:14px">${esc(c.t)}</h2>
+    <div>${tags}</div>
+    <p style="margin-top:14px">${esc(c.d)}</p>
+    <h2>四维性格</h2>${dims}
+    <div class="two">
+      <div class="box"><h3>你的闪光点</h3><p>${esc(c.g)}</p></div>
+      <div class="box"><h3>需要留意</h3><p>${esc(c.x)}</p></div>
+      <div class="box"><h3>命运羁绊</h3><p><b>${esc(p.n)}</b>《${esc(p.w)}》<br>${esc(p.t)}</p></div>
+    </div>`;
+  state.view=rec;
+}
+function finish(){
+  const s=score(state.ans);
+  const rec={t:Date.now(),code:codeOf(s),s};
+  const h=load();h.unshift(rec);save(h.slice(0,50));
+  renderResult(rec);show('result');
+}
+function begin(){state.i=0;state.ans=[];renderQ();show('quiz')}
+
+$('start').onclick=begin;
+$('again').onclick=begin;
+$('quit').onclick=()=>{renderHist();show('home')};
+$('home2').onclick=()=>{renderHist();show('home')};
+$('prev').onclick=()=>{if(state.i>0){state.i--;renderQ()}};
+$('opts').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  state.ans[state.i]=+b.dataset.v;
+  if(state.i<QS.length-1){state.i++;renderQ()}else finish();
+};
+$('hist').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const r=load()[+b.dataset.k];if(r&&C[r.code]){renderResult(r);show('result')}
+};
+$('clear').onclick=()=>{
+  const d=document.createElement('div');d.className='dlg';
+  d.innerHTML='<div><p>确定清空全部测试历史吗？</p><div class="row"><button class="go" data-y>清空</button><button class="ghost">取消</button></div></div>';
+  d.onclick=e=>{if(e.target.closest('[data-y]')){save([]);renderHist()}if(e.target.closest('button')||e.target===d)d.remove()};
+  document.body.append(d);
+};
+$('copy').onclick=async()=>{
+  const r=state.view;if(!r)return;const c=C[r.code];
+  const txt=`我测出来是《${c.w}》的${c.n}：${c.t}。${c.d}`;
+  try{await navigator.clipboard.writeText(txt);$('copied').textContent='已复制，可以直接粘贴分享。'}
+  catch(e){$('copied').textContent=txt}
+};
+
+function start(d){
+  renderCast();renderHist();
+  if(d&&d.screen==='quiz'&&Array.isArray(d.ans)){state.ans=d.ans;state.i=d.i|0;renderQ();show('quiz')}
+  else if(d&&d.screen==='result'&&d.view&&C[d.view.code]){renderResult(d.view);show('result')}
+  else show('home');
+}
+window.claude?.hot?.snapshot?.(()=>({screen:state.screen,i:state.i,ans:state.ans,view:state.view}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
